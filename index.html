@@ -110,7 +110,7 @@
 <div class="wrap">
   <header class="top">
     <div class="logo">오늘의<span>.</span>운동</div>
-    <div class="streak" id="streak"></div>
+    <div style="text-align:right"><div class="streak" id="streak"></div><div id="sync" style="font-size:12px;color:var(--sub);margin-top:4px"></div></div>
   </header>
 
   <!-- HOME -->
@@ -203,7 +203,56 @@ const today = new Date(); const TODAY = ymd(today);
 
 // 접속 도장
 let freshStamp = false;
-if(!db.visits[TODAY]){ db.visits[TODAY]=Math.floor(Math.random()*30)-20; save(); freshStamp = true; }
+if(db.visits[TODAY]===undefined){ db.visits[TODAY]=Math.floor(Math.random()*30)-20; save(); freshStamp = true; }
+
+// ---------- 기기 간 동기화 (구글 시트 / Apps Script) ----------
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwHuD8OFgdOrOYBB1VGxdkuw5OaFIunKPQ0261e4TO74G1MvQU3g6L-FRFkIKEfiUIXfg/exec';
+let syncState = '';
+function setSync(s){ syncState=s; const el=document.getElementById('sync'); if(el) el.textContent=s; }
+function queue(date, patch){
+  db.pending = db.pending || {};
+  db.pending[date] = Object.assign(db.pending[date] || {date}, patch);
+  save(); flush();
+}
+function mergeRemote(d){
+  let changed = false;
+  for(const [k,v] of Object.entries(d.visits||{})) if(db.visits[k]===undefined){ db.visits[k]=v; changed=true; }
+  for(const [k,v] of Object.entries(d.done||{})) if(!db.done[k]){ db.done[k]=v; changed=true; }
+  // 이 기기에만 있는 기록은 올려보낼 목록에 추가
+  db.pending = db.pending || {};
+  for(const k of Object.keys(db.visits)) if((d.visits||{})[k]===undefined) db.pending[k]=Object.assign(db.pending[k]||{date:k},{visit:db.visits[k]});
+  for(const k of Object.keys(db.done)) if((d.done||{})[k]!==db.done[k]){
+    const r=ROUTINES.find(x=>x.id===db.done[k]);
+    db.pending[k]=Object.assign(db.pending[k]||{date:k},{done:db.done[k],doneName:r?r.no+' · '+r.name.replace('\n',' '):''});
+  }
+  save();
+  if(changed && !R) renderHome();
+}
+let flushing = false;
+async function flush(){
+  if(flushing) return;
+  const sent = Object.values(db.pending||{}).map(e=>({...e}));
+  if(!sent.length) return;
+  flushing = true; setSync('☁ 저장 중…');
+  try{
+    const r = await fetch(SYNC_URL, {method:'POST', body:JSON.stringify({entries:sent})});
+    const data = await r.json();
+    sent.forEach(e=>{ if(JSON.stringify(db.pending[e.date])===JSON.stringify(e)) delete db.pending[e.date]; });
+    flushing = false;
+    mergeRemote(data);
+    setSync('☁ 동기화됨');
+    if(Object.keys(db.pending).length) flush();
+  }catch(e){ flushing = false; setSync('☁ 오프라인 · 나중에 저장'); }
+}
+async function pull(){
+  setSync('☁ 불러오는 중…');
+  try{
+    const r = await fetch(SYNC_URL);
+    mergeRemote(await r.json());
+    setSync('☁ 동기화됨');
+    flush();
+  }catch(e){ setSync('☁ 오프라인 · 나중에 저장'); }
+}
 
 // ---------- 도장 SVG ----------
 function stampSVG(kind){
@@ -300,6 +349,7 @@ function loadRoutine(r){
 document.getElementById('finishBtn').onclick=()=>{ if(confirm('오늘 운동을 완료로 표시할까요?')) finish(); };
 function finish(){
   db.done[TODAY]=R.id; db.last=R.id; save();
+  queue(TODAY, {done:R.id, doneName:R.no+' · '+R.name.replace('\n',' ')});
   document.getElementById('doneStamp').innerHTML = stampSVG('done');
   document.getElementById('doneModal').classList.add('show');
 }
@@ -319,6 +369,9 @@ function route(){
 }
 addEventListener('hashchange', route);
 route();
+pull();
+addEventListener('online', flush);
+addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') pull(); });
 </script>
 </body>
 </html>
