@@ -142,14 +142,18 @@
     <button class="back" id="backBtn">← 홈으로</button>
     <div class="player">
       <div>
-        <div class="vbox"><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe></div>
+        <div class="vbox"><video id="video" controls playsinline preload="metadata"></video></div>
         <div class="ptitle" id="pTitle"></div>
         <p class="psub" id="pSub"></p>
-        <p class="psub" style="margin-top:8px;font-size:12px">재생이 안 되면 → <a id="openDrive" target="_blank" rel="noopener" style="color:var(--accent)">드라이브에서 열기</a></p>
+        <div class="total"><div id="totalBar"></div></div>
+        <div class="tinfo"><span id="tDone"></span><span id="tLeft"></span></div>
       </div>
       <aside>
         <div class="plist" id="plist"></div>
-        <button class="btn" id="finishBtn" style="width:100%;justify-content:center;margin-top:14px">운동 완료 · 도장 찍기</button>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn ghost" id="skipBtn" style="flex:1;justify-content:center;font-size:14px;padding:12px">다음 영상 →</button>
+          <button class="btn ghost" id="finishBtn" style="flex:1;justify-content:center;font-size:14px;padding:12px">완료 처리</button>
+        </div>
       </aside>
     </div>
   </main>
@@ -167,27 +171,31 @@
 
 <script>
 // ---------- 데이터 ----------
-const V = {
-  LvOZ35QFBL4:{t:'거꾸로서기, 바카사나, 머리서기, 시르사사나', ch:'요가하세영', d:2579},
-  '4OC8zOXBHGw':{t:'비둘기자세 · 어깨/가슴 열기 · 골반 오픈', ch:'요가하세영', d:2409},
-  fzIJ15byoX0:{t:'전신을 골고루 · 역자세 · 백밴딩 · 발란스', ch:'요가하세영', d:3278},
-  '6GY97JaPOgI':{t:'누워서 하는 복근운동 (LAZY GIRL ABS)', ch:'Ginafit', d:848},
-  ezMLQCPFn2o:{t:'폼롤러 크런치', ch:'GYMNOW TV', d:55},
-  kOYd2oFOojc:{t:'폼롤러 하체 마사지 & 스트레칭', ch:'에이핏 afit', d:862},
-  yShIs7EirZU:{t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
-  YCwTPCi3xVU:{t:'아쉬탕가 하프 프라이머리 구령', ch:'요가하세영', d:3319},
+const V = {  // g = 구글 드라이브 파일 ID
+  LvOZ35QFBL4:{g:'1vX1uyEgVKirQoRgAZlzUPjr8HAwOIMyD', t:'거꾸로서기, 바카사나, 머리서기, 시르사사나', ch:'요가하세영', d:2579},
+  '4OC8zOXBHGw':{g:'1m_e7Fr0j0eAPyYpBjbLStobTK16geqzE', t:'비둘기자세 · 어깨/가슴 열기 · 골반 오픈', ch:'요가하세영', d:2409},
+  fzIJ15byoX0:{g:'120_zkX9VGjULtaM8sS86L_iReJOgXirg', t:'전신을 골고루 · 역자세 · 백밴딩 · 발란스', ch:'요가하세영', d:3278},
+  YCwTPCi3xVU:{g:'12IGF8CMqvZ27hDWGPLLkDrqVk6eyVE8I', t:'아쉬탕가 하프 프라이머리 구령', ch:'요가하세영', d:3319},
+  XiD3B79gJZU:{g:'1-QKeaKsW2B4cmFnui3-2BZcFcvE13ZQg', t:'전신을 풀어주는 태양경배 몸풀기', ch:'요가하세영', d:451},
+  qr3CNCaQq6I:{g:'13A9coij8zHMmt9OCOiVHCj7mbPhXG4dg', t:'어깨·허리 통증 잡는 요가링 하타요가', ch:'스와디요가', d:1296},
+  'NF4w66ofq-g':{g:'165Cx3Uiu4-rxn9etwct4HL-gk57abTnh', t:'어깨·골반 스트레치 · 말린 어깨 펴기 전신요가', ch:'요가하세영', d:1605},
+  kOYd2oFOojc:{g:'1kDCEwogLOoi0oBF5Ta1_AXvwSb7OVl3F', t:'폼롤러 하체 마사지 & 스트레칭', ch:'에이핏 afit', d:862},
+  yShIs7EirZU:{g:'1hJjiMGJD9MfTMw3IuxOhXsdMGs3xnbez', t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
 };
+const src = id => `https://drive.usercontent.google.com/download?id=${V[id].g}&export=download&confirm=t`;
 const ROUTINES = [
-  {id:'d1', g:'1vX1uyEgVKirQoRgAZlzUPjr8HAwOIMyD', no:'빈야사', name:'중고급 빈야사\n거꾸로 서기', desc:'바카사나 · 머리서기 · 역자세 집중', color:'#d9573b',
+  {id:'d1', no:'빈야사', name:'중고급 빈야사\n거꾸로 서기', desc:'바카사나 · 머리서기 · 역자세 집중', color:'#d9573b',
    items:[{v:'LvOZ35QFBL4'}]},
-  {id:'d2', g:'1m_e7Fr0j0eAPyYpBjbLStobTK16geqzE', no:'빈야사', name:'중급 빈야사\n비둘기 자세', desc:'어깨·가슴 열기, 골반 오픈, 척추 유연성', color:'#3f7d8c',
+  {id:'d2', no:'빈야사', name:'중급 빈야사\n비둘기 자세', desc:'어깨·가슴 열기, 골반 오픈, 척추 유연성', color:'#3f7d8c',
    items:[{v:'4OC8zOXBHGw'}]},
-  {id:'d3', g:'120_zkX9VGjULtaM8sS86L_iReJOgXirg', no:'빈야사', name:'중급 빈야사\n파워 전신', desc:'역자세 · 백밴딩 · 발란스 골고루', color:'#7a5bb0',
+  {id:'d3', no:'빈야사', name:'중급 빈야사\n파워 전신', desc:'역자세 · 백밴딩 · 발란스 골고루', color:'#7a5bb0',
    items:[{v:'fzIJ15byoX0'}]},
-  {id:'d5', g:'12IGF8CMqvZ27hDWGPLLkDrqVk6eyVE8I', no:'아쉬탕가', name:'하프 프라이머리\n구령 수업', desc:'초보~중급 · 아쉬탕가 기본 시퀀스를 구령에 맞춰', color:'#5a8f6a',
+  {id:'d5', no:'아쉬탕가', name:'하프 프라이머리\n구령 수업', desc:'초보~중급 · 아쉬탕가 기본 시퀀스를 구령에 맞춰', color:'#5a8f6a',
    items:[{v:'YCwTPCi3xVU'}]},
-  {id:'d4', g:'1CUtLAGmExogYa-JZkyzW8x5V227EMjCv', no:'폼롤러', name:'폼롤러\n코어 & 회복', desc:'복근 → 크런치 → 복근 → 하체 → 상체 한 번에 이어서', color:'#c9962b',
-   items:[{v:'6GY97JaPOgI',s:80},{v:'ezMLQCPFn2o'},{v:'6GY97JaPOgI',s:80},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
+  {id:'d4', no:'폼롤러 A', name:'요가링 하타\n+ 폼롤러', desc:'태양경배 → 요가링 하타요가 → 폼롤러 하체 → 상체', color:'#c9962b',
+   items:[{v:'XiD3B79gJZU'},{v:'qr3CNCaQq6I'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
+  {id:'d6', no:'폼롤러 B', name:'어깨·골반 전신\n+ 폼롤러', desc:'어깨·골반 스트레치 전신요가 → 폼롤러 하체 → 상체', color:'#b5694a',
+   items:[{v:'NF4w66ofq-g'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
 ];
 const len = it => V[it.v].d - (it.s||0);
 const rLen = r => r.items.reduce((a,it)=>a+len(it),0);
@@ -331,23 +339,45 @@ document.getElementById('prevM').onclick=()=>{ if(--viewM<0){viewM=11;viewY--;} 
 document.getElementById('nextM').onclick=()=>{ if(++viewM>11){viewM=0;viewY++;} renderCal(); };
 
 // ---------- 플레이어 ----------
-let R=null;
-const frame = document.getElementById('frame');
-function loadRoutine(r){
-  R=r;
-  frame.src = `https://drive.google.com/file/d/${r.g}/preview`;
-  document.getElementById('openDrive').href = `https://drive.google.com/file/d/${r.g}/view`;
-  document.getElementById('pTitle').textContent = r.name.replace('\n',' ');
-  document.getElementById('pSub').textContent = `${r.no} · 약 ${mins(rLen(r))}${r.items.length>1?` · ${r.items.length}개 영상 합본`:` · ${V[r.items[0].v].ch}`}`;
-  let t=0;
-  document.getElementById('plist').innerHTML = r.items.map((it,i)=>{
-    const at=t; t+=len(it);
-    return `<div class="pitem"><span class="n">${i+1}</span>
-      <span class="x"><div>${V[it.v].t}</div><small>${V[it.v].ch}${r.items.length>1?` · ${mmss(at)}부터`:` · ${mmss(len(it))}`}</small></span></div>`;
-  }).join('');
+let R=null, idx=0;
+const video = document.getElementById('video');
+function loadItem(i, autoplay){
+  idx=i; const it=R.items[i];
+  video.dataset.start = it.s||0;
+  video.src = src(it.v) + (it.s ? `#t=${it.s}` : '');
+  video.autoplay = !!autoplay;
+  renderList(); updateTotal();
 }
+video.addEventListener('loadedmetadata', ()=>{
+  const s = +video.dataset.start; if(s && video.currentTime < s - 1) video.currentTime = s;
+});
+video.addEventListener('error', ()=>{ if(R) toast('영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+video.addEventListener('ended', ()=>{ if(idx < R.items.length-1) loadItem(idx+1, true); else finish(); });
+video.addEventListener('timeupdate', updateTotal);
+function updateTotal(){
+  if(!R) return;
+  const total = rLen(R), it = R.items[idx];
+  let done = R.items.slice(0,idx).reduce((a,x)=>a+len(x),0) + Math.max(0,(video.currentTime||0) - (it.s||0));
+  document.getElementById('totalBar').style.width = Math.min(100,done/total*100)+'%';
+  document.getElementById('tDone').textContent = `${mmss(done)} 진행`;
+  document.getElementById('tLeft').textContent = `남은 시간 ${mmss(total-done)}`;
+  document.getElementById('pTitle').textContent = V[it.v].t;
+  document.getElementById('pSub').textContent = `${R.no} · ${V[it.v].ch} · ${idx+1}/${R.items.length}${it.s?` · 앞 ${mmss(it.s)} 건너뜀`:''}`;
+}
+function renderList(){
+  document.getElementById('plist').innerHTML = R.items.map((it,i)=>`
+    <button class="pitem${i===idx?' on':''}${i<idx?' done':''}" data-i="${i}">
+      <span class="n">${i<idx?'✓':i+1}</span>
+      <span class="x"><div>${V[it.v].t}</div><small>${V[it.v].ch} · ${mmss(len(it))}</small></span>
+    </button>`).join('');
+}
+document.getElementById('plist').addEventListener('click', e=>{
+  const b=e.target.closest('[data-i]'); if(b) loadItem(+b.dataset.i, true);
+});
+document.getElementById('skipBtn').onclick=()=>{ if(idx<R.items.length-1) loadItem(idx+1,true); else finish(); };
 document.getElementById('finishBtn').onclick=()=>{ if(confirm('오늘 운동을 완료로 표시할까요?')) finish(); };
 function finish(){
+  video.pause();
   db.done[TODAY]=R.id; db.last=R.id; save();
   queue(TODAY, {done:R.id, doneName:R.no+' · '+R.name.replace('\n',' ')});
   document.getElementById('doneStamp').innerHTML = stampSVG('done');
@@ -364,8 +394,8 @@ function route(){
   const r = m && ROUTINES.find(x=>x.id===m[1]);
   document.getElementById('home').classList.toggle('hidden', !!r);
   document.getElementById('play').classList.toggle('hidden', !r);
-  if(r){ loadRoutine(r); window.scrollTo(0,0); }
-  else { frame.removeAttribute('src'); R=null; renderHome(); }
+  if(r){ R=r; loadItem(0,false); window.scrollTo(0,0); }
+  else { video.pause(); video.removeAttribute('src'); video.load(); R=null; renderHome(); }
 }
 addEventListener('hashchange', route);
 route();
