@@ -227,8 +227,8 @@ const ROUTINES = [
    items:[{v:'NF4w66ofq-g'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
   {id:'d7', no:'폼롤러 C', name:'전신 스트레칭\n+ 팔뚝·라운드숄더', desc:'어깨·골반 전신요가 → 폼롤러 팔뚝 운동 → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#8a6bb0',
    items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'LhDU4I3GY-Q_p1'},{timer:60,t:'라운드숄더 스트레칭 ① 1분 유지'},{v:'LhDU4I3GY-Q_p2'},{timer:60,t:'라운드숄더 스트레칭 ② 1분 유지'}]},
-  {id:'d8', no:'덤벨', name:'전신 스트레칭\n+ 덤벨 가슴·삼두', desc:'어깨·골반 전신요가 → 덤벨 플라이 → 풀오버 → 체스트 프레스 → 클로즈 그립 프레스 · 종목당 3세트(12회 / 60초 · 휴식 30초)', color:'#3d5a80',
-   items:[{v:'NF4w66ofq-g'},{v:'dumbbellChest'}]},
+  {id:'d8', no:'덤벨', name:'전신 스트레칭\n+ 덤벨 가슴·삼두', desc:'어깨·골반 전신요가 → 덤벨 플라이 → 풀오버 → 체스트 프레스 → 클로즈 그립 프레스(종목당 3세트) → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#3d5a80',
+   items:[{v:'NF4w66ofq-g'},{v:'dumbbellChest'},{v:'LhDU4I3GY-Q_p1'},{timer:60,t:'라운드숄더 스트레칭 ① 1분 유지'},{v:'LhDU4I3GY-Q_p2'},{timer:60,t:'라운드숄더 스트레칭 ② 1분 유지'}]},
 ];
 const len = it => it.timer ? it.timer : (it.e ?? V[it.v].d) - (it.s||0);
 const rLen = r => r.items.reduce((a,it)=>a+len(it),0);
