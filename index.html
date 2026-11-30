@@ -142,7 +142,7 @@
     <button class="back" id="backBtn">← 홈으로</button>
     <div class="player">
       <div>
-        <div class="vbox"><video id="video" controls playsinline preload="metadata"></video></div>
+        <div class="vbox"><video id="video" controls playsinline preload="metadata"></video><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:none"></iframe></div>
         <div class="ptitle" id="pTitle"></div>
         <p class="psub" id="pSub"></p>
         <div class="total"><div id="totalBar"></div></div>
@@ -182,7 +182,9 @@ const V = {  // g = 구글 드라이브 파일 ID
   kOYd2oFOojc:{g:'1kDCEwogLOoi0oBF5Ta1_AXvwSb7OVl3F', t:'폼롤러 하체 마사지 & 스트레칭', ch:'에이핏 afit', d:862},
   yShIs7EirZU:{g:'1hJjiMGJD9MfTMw3IuxOhXsdMGs3xnbez', t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
 };
-const src = id => `https://drive.usercontent.google.com/download?id=${V[id].g}&export=download&confirm=t`;
+// VIDEO_PROXY가 있으면 사이트 자체 플레이어(자동 넘김·구간 건너뛰기), 없으면 드라이브 플레이어로 재생
+const VIDEO_PROXY = '';
+const src = id => `${VIDEO_PROXY}/${V[id].g}`;
 const ROUTINES = [
   {id:'d1', no:'빈야사', name:'중고급 빈야사\n거꾸로 서기', desc:'바카사나 · 머리서기 · 역자세 집중', color:'#d9573b',
    items:[{v:'LvOZ35QFBL4'}]},
@@ -341,8 +343,14 @@ document.getElementById('nextM').onclick=()=>{ if(++viewM>11){viewM=0;viewY++;} 
 // ---------- 플레이어 ----------
 let R=null, idx=0;
 const video = document.getElementById('video');
+const frame = document.getElementById('frame');
 function loadItem(i, autoplay){
   idx=i; const it=R.items[i];
+  if(!VIDEO_PROXY){
+    video.style.display='none'; frame.style.display='block';
+    frame.src = `https://drive.google.com/file/d/${V[it.v].g}/preview`;
+    renderList(); updateTotal(); return;
+  }
   video.dataset.start = it.s||0;
   video.src = src(it.v) + (it.s ? `#t=${it.s}` : '');
   video.autoplay = !!autoplay;
@@ -362,7 +370,8 @@ function updateTotal(){
   document.getElementById('tDone').textContent = `${mmss(done)} 진행`;
   document.getElementById('tLeft').textContent = `남은 시간 ${mmss(total-done)}`;
   document.getElementById('pTitle').textContent = V[it.v].t;
-  document.getElementById('pSub').textContent = `${R.no} · ${V[it.v].ch} · ${idx+1}/${R.items.length}${it.s?` · 앞 ${mmss(it.s)} 건너뜀`:''}`;
+  document.getElementById('pSub').textContent = `${R.no} · ${V[it.v].ch} · ${idx+1}/${R.items.length}${it.s?(VIDEO_PROXY?` · 앞 ${mmss(it.s)} 건너뜀`:` · 앞 ${mmss(it.s)}은 넘겨주세요`):''}`;
+  document.querySelector('.total').style.display = document.querySelector('.tinfo').style.display = VIDEO_PROXY ? '' : 'none';
 }
 function renderList(){
   document.getElementById('plist').innerHTML = R.items.map((it,i)=>`
@@ -395,7 +404,7 @@ function route(){
   document.getElementById('home').classList.toggle('hidden', !!r);
   document.getElementById('play').classList.toggle('hidden', !r);
   if(r){ R=r; loadItem(0,false); window.scrollTo(0,0); }
-  else { video.pause(); video.removeAttribute('src'); video.load(); R=null; renderHome(); }
+  else { video.pause(); video.removeAttribute('src'); video.load(); frame.removeAttribute('src'); R=null; renderHome(); }
 }
 addEventListener('hashchange', route);
 route();
