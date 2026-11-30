@@ -76,7 +76,15 @@
   .player{display:grid;grid-template-columns:1fr 320px;gap:20px}
   @media (max-width:900px){.player{grid-template-columns:1fr}}
   .vbox{background:#000;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9}
+  .vbox{position:relative}
   .vbox video{width:100%;height:100%;display:block;background:#000}
+  .timer{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1f1b18;color:#fff}
+  .ring{--p:0;width:min(46%,230px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),#3a332e 0)}
+  .ring>div{width:86%;aspect-ratio:1;border-radius:50%;background:#1f1b18;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .clock{font-size:clamp(36px,9vw,64px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .tlabel{font-size:13px;color:#bfb3a8;margin-top:4px;padding:0 10px}
+  .tbtns{display:flex;gap:8px}
+  .tbtns .btn{padding:10px 18px;font-size:14px}
   .back{color:var(--sub);font-size:14px;margin-bottom:16px;display:inline-block}
   .back:hover{color:var(--ink)}
   .ptitle{font-size:22px;font-weight:800;margin:16px 0 4px;letter-spacing:-.02em}
@@ -142,7 +150,8 @@
     <button class="back" id="backBtn">← 홈으로</button>
     <div class="player">
       <div>
-        <div class="vbox"><video id="video" controls playsinline preload="metadata"></video><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:none"></iframe></div>
+        <div class="vbox"><video id="video" controls playsinline preload="metadata"></video><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:none"></iframe>
+          <div id="timerBox" class="timer"><div id="tRing" class="ring"><div><div id="tClock" class="clock">1:00</div><div id="tLabel" class="tlabel"></div></div></div><div class="tbtns"><button class="btn" id="tToggle">시작</button><button class="btn ghost" id="tReset" style="color:#fff;border-color:#555">처음부터</button></div></div></div>
         <div class="ptitle" id="pTitle"></div>
         <p class="psub" id="pSub"></p>
         <div class="total"><div id="totalBar"></div></div>
@@ -181,6 +190,9 @@ const V = {  // g = 구글 드라이브 파일 ID
   'NF4w66ofq-g':{g:'165Cx3Uiu4-rxn9etwct4HL-gk57abTnh', t:'어깨·골반 스트레치 · 말린 어깨 펴기 전신요가', ch:'요가하세영', d:1605},
   kOYd2oFOojc:{g:'1kDCEwogLOoi0oBF5Ta1_AXvwSb7OVl3F', t:'폼롤러 하체 마사지 & 스트레칭', ch:'에이핏 afit', d:862},
   yShIs7EirZU:{g:'1hJjiMGJD9MfTMw3IuxOhXsdMGs3xnbez', t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
+  qmawpTD1iSA:{g:'1-hGZGJp_fAbBjDmuGzXCZvisTrxgIWtk', t:'폼롤러 팔뚝 운동 · 상체순환 & 등살 정리', ch:'데일리 딥코어', d:1559},
+  'LhDU4I3GY-Q_p1':{g:'1rnAHOQnSwg_Nh8wRAK-feNxtBbQJUWe6', t:'라운드숄더 스트레칭 ① 동작 보기', ch:'데이진서', d:14},
+  'LhDU4I3GY-Q_p2':{g:'1z0DzJmsGBC2rGKAIMp4nzW8OcMseQK49', t:'라운드숄더 스트레칭 ② 동작 보기', ch:'데이진서', d:7},
 };
 // VIDEO_PROXY가 있으면 사이트 자체 플레이어(자동 넘김·구간 건너뛰기), 없으면 드라이브 플레이어로 재생
 const VIDEO_PROXY = '';
@@ -196,10 +208,12 @@ const ROUTINES = [
    items:[{v:'YCwTPCi3xVU'}]},
   {id:'d4', no:'폼롤러 A', name:'요가링 하타\n+ 폼롤러', desc:'태양경배 → 요가링 하타요가 → 폼롤러 하체 → 상체', color:'#c9962b',
    items:[{v:'XiD3B79gJZU'},{v:'qr3CNCaQq6I'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
+  {id:'d7', no:'폼롤러 C', name:'전신 스트레칭\n+ 팔뚝·라운드숄더', desc:'어깨·골반 전신요가 → 폼롤러 팔뚝 운동 → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#8a6bb0',
+   items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'LhDU4I3GY-Q_p1'},{timer:60,t:'라운드숄더 스트레칭 ① 1분 유지'},{v:'LhDU4I3GY-Q_p2'},{timer:60,t:'라운드숄더 스트레칭 ② 1분 유지'}]},
   {id:'d6', no:'폼롤러 B', name:'어깨·골반 전신\n+ 폼롤러', desc:'어깨·골반 스트레치 전신요가 → 폼롤러 하체 → 상체', color:'#b5694a',
    items:[{v:'NF4w66ofq-g'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
 ];
-const len = it => V[it.v].d - (it.s||0);
+const len = it => it.timer ? it.timer : (it.e ?? V[it.v].d) - (it.s||0);
 const rLen = r => r.items.reduce((a,it)=>a+len(it),0);
 const mins = s => Math.round(s/60)+'분';
 const mmss = s => {s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -344,13 +358,54 @@ document.getElementById('nextM').onclick=()=>{ if(++viewM>11){viewM=0;viewY++;} 
 let R=null, idx=0;
 const video = document.getElementById('video');
 const frame = document.getElementById('frame');
+const tbox = document.getElementById('timerBox');
+// ---- 타이머 항목 ({timer:초, t:'제목'}) ----
+let tLeft=0, tTick=null, actx=null;
+function beep(f=880, ms=180){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+ms/1000);
+    o.start(); o.stop(actx.currentTime+ms/1000);
+  }catch(e){}
+}
+function drawTimer(){
+  const it=R.items[idx];
+  document.getElementById('tClock').textContent = mmss(tLeft);
+  document.getElementById('tRing').style.setProperty('--p', (1 - tLeft/it.timer)*100);
+  document.getElementById('tToggle').textContent = tTick ? '일시정지' : (tLeft===it.timer ? '시작' : '계속');
+  updateTotal();
+}
+function stopTimer(){ clearInterval(tTick); tTick=null; }
+function startTimer(){
+  if(tTick) return; beep(660,120);
+  tTick = setInterval(()=>{
+    tLeft--; if(tLeft>0 && tLeft<=3) beep(660,120);
+    if(tLeft<=0){ stopTimer(); beep(990,500); if(idx < R.items.length-1) loadItem(idx+1, true); else finish(); return; }
+    drawTimer();
+  }, 1000);
+  drawTimer();
+}
+document.getElementById('tToggle').onclick=()=>{ tTick ? stopTimer() : startTimer(); drawTimer(); };
+document.getElementById('tReset').onclick=()=>{ stopTimer(); tLeft=R.items[idx].timer; drawTimer(); };
+
 function loadItem(i, autoplay){
+  stopTimer();
   idx=i; const it=R.items[i];
+  video.pause();
+  if(it.timer){
+    video.style.display='none'; frame.style.display='none'; frame.removeAttribute('src'); tbox.style.display='flex';
+    document.getElementById('tLabel').textContent = it.t;
+    tLeft = it.timer; renderList(); drawTimer();
+    if(autoplay) startTimer();
+    return;
+  }
+  tbox.style.display='none';
   if(!VIDEO_PROXY){
     video.style.display='none'; frame.style.display='block';
     frame.src = `https://drive.google.com/file/d/${V[it.v].g}/preview`;
     renderList(); updateTotal(); return;
   }
+  video.style.display='block'; frame.style.display='none';
   video.dataset.start = it.s||0;
   video.src = src(it.v) + (it.s ? `#t=${it.s}` : '');
   video.autoplay = !!autoplay;
@@ -359,34 +414,36 @@ function loadItem(i, autoplay){
 video.addEventListener('loadedmetadata', ()=>{
   const s = +video.dataset.start; if(s && video.currentTime < s - 1) video.currentTime = s;
 });
-video.addEventListener('error', ()=>{ if(R) toast('영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+video.addEventListener('error', ()=>{ if(R && video.getAttribute('src')) toast('영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); });
 video.addEventListener('ended', ()=>{ if(idx < R.items.length-1) loadItem(idx+1, true); else finish(); });
 video.addEventListener('timeupdate', updateTotal);
+const itTitle = it => it.timer ? it.t : V[it.v].t;
+const itSub = it => it.timer ? '타이머' : V[it.v].ch;
 function updateTotal(){
   if(!R) return;
   const total = rLen(R), it = R.items[idx];
-  let done = R.items.slice(0,idx).reduce((a,x)=>a+len(x),0) + Math.max(0,(video.currentTime||0) - (it.s||0));
+  const cur = it.timer ? it.timer - tLeft : Math.max(0,(video.currentTime||0) - (it.s||0));
+  const done = R.items.slice(0,idx).reduce((a,x)=>a+len(x),0) + cur;
   document.getElementById('totalBar').style.width = Math.min(100,done/total*100)+'%';
   document.getElementById('tDone').textContent = `${mmss(done)} 진행`;
   document.getElementById('tLeft').textContent = `남은 시간 ${mmss(total-done)}`;
-  document.getElementById('pTitle').textContent = V[it.v].t;
-  document.getElementById('pSub').textContent = `${R.no} · ${V[it.v].ch} · ${idx+1}/${R.items.length}${it.s?(VIDEO_PROXY?` · 앞 ${mmss(it.s)} 건너뜀`:` · 앞 ${mmss(it.s)}은 넘겨주세요`):''}`;
+  document.getElementById('pTitle').textContent = itTitle(it);
+  document.getElementById('pSub').textContent = `${R.no} · ${itSub(it)} · ${idx+1}/${R.items.length}${it.s?(VIDEO_PROXY?` · 앞 ${mmss(it.s)} 건너뜀`:` · 앞 ${mmss(it.s)}은 넘겨주세요`):''}`;
   document.querySelector('.total').style.display = document.querySelector('.tinfo').style.display = VIDEO_PROXY ? '' : 'none';
 }
 function renderList(){
   document.getElementById('plist').innerHTML = R.items.map((it,i)=>`
     <button class="pitem${i===idx?' on':''}${i<idx?' done':''}" data-i="${i}">
-      <span class="n">${i<idx?'✓':i+1}</span>
-      <span class="x"><div>${V[it.v].t}</div><small>${V[it.v].ch} · ${mmss(len(it))}</small></span>
+      <span class="n">${i<idx?'✓':(it.timer?'⏱':i+1)}</span>
+      <span class="x"><div>${itTitle(it)}</div><small>${itSub(it)} · ${mmss(len(it))}</small></span>
     </button>`).join('');
-}
-document.getElementById('plist').addEventListener('click', e=>{
+}document.getElementById('plist').addEventListener('click', e=>{
   const b=e.target.closest('[data-i]'); if(b) loadItem(+b.dataset.i, true);
 });
 document.getElementById('skipBtn').onclick=()=>{ if(idx<R.items.length-1) loadItem(idx+1,true); else finish(); };
 document.getElementById('finishBtn').onclick=()=>{ if(confirm('오늘 운동을 완료로 표시할까요?')) finish(); };
 function finish(){
-  video.pause();
+  video.pause(); stopTimer();
   db.done[TODAY]=R.id; db.last=R.id; save();
   queue(TODAY, {done:R.id, doneName:R.no+' · '+R.name.replace('\n',' ')});
   document.getElementById('doneStamp').innerHTML = stampSVG('done');
@@ -404,7 +461,7 @@ function route(){
   document.getElementById('home').classList.toggle('hidden', !!r);
   document.getElementById('play').classList.toggle('hidden', !r);
   if(r){ R=r; loadItem(0,false); window.scrollTo(0,0); }
-  else { video.pause(); video.removeAttribute('src'); video.load(); frame.removeAttribute('src'); R=null; renderHome(); }
+  else { video.pause(); video.removeAttribute('src'); video.load(); frame.removeAttribute('src'); stopTimer(); tbox.style.display='none'; R=null; renderHome(); }
 }
 addEventListener('hashchange', route);
 route();
