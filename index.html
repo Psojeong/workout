@@ -190,6 +190,7 @@ const V = {  // g = 구글 드라이브 파일 ID
   'NF4w66ofq-g':{g:'165Cx3Uiu4-rxn9etwct4HL-gk57abTnh', t:'어깨·골반 스트레치 · 말린 어깨 펴기 전신요가', ch:'요가하세영', d:1605},
   kOYd2oFOojc:{g:'1kDCEwogLOoi0oBF5Ta1_AXvwSb7OVl3F', t:'폼롤러 하체 마사지 & 스트레칭', ch:'에이핏 afit', d:862},
   yShIs7EirZU:{g:'1hJjiMGJD9MfTMw3IuxOhXsdMGs3xnbez', t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
+  dumbbellChest:{g:'1KcxLglyn8LdDXMpSfLw84i9GQq-ES1mJ', t:'덤벨 플라이 · 풀오버 · 체스트 프레스 · 클로즈 그립 프레스 (3세트)', ch:'GymFit 시범 영상 합본', d:1185},
   qmawpTD1iSA:{g:'1-hGZGJp_fAbBjDmuGzXCZvisTrxgIWtk', t:'폼롤러 팔뚝 운동 · 상체순환 & 등살 정리', ch:'데일리 딥코어', d:1559},
   'LhDU4I3GY-Q_p1':{g:'1rnAHOQnSwg_Nh8wRAK-feNxtBbQJUWe6', t:'라운드숄더 스트레칭 ① 동작 보기', ch:'데이진서', d:14},
   'LhDU4I3GY-Q_p2':{g:'1z0DzJmsGBC2rGKAIMp4nzW8OcMseQK49', t:'라운드숄더 스트레칭 ② 동작 보기', ch:'데이진서', d:7},
@@ -208,10 +209,12 @@ const ROUTINES = [
    items:[{v:'YCwTPCi3xVU'}]},
   {id:'d4', no:'폼롤러 A', name:'요가링 하타\n+ 폼롤러', desc:'태양경배 → 요가링 하타요가 → 폼롤러 하체 → 상체', color:'#c9962b',
    items:[{v:'XiD3B79gJZU'},{v:'qr3CNCaQq6I'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
-  {id:'d7', no:'폼롤러 C', name:'전신 스트레칭\n+ 팔뚝·라운드숄더', desc:'어깨·골반 전신요가 → 폼롤러 팔뚝 운동 → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#8a6bb0',
-   items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'LhDU4I3GY-Q_p1'},{timer:60,t:'라운드숄더 스트레칭 ① 1분 유지'},{v:'LhDU4I3GY-Q_p2'},{timer:60,t:'라운드숄더 스트레칭 ② 1분 유지'}]},
   {id:'d6', no:'폼롤러 B', name:'어깨·골반 전신\n+ 폼롤러', desc:'어깨·골반 스트레치 전신요가 → 폼롤러 하체 → 상체', color:'#b5694a',
    items:[{v:'NF4w66ofq-g'},{v:'kOYd2oFOojc',s:20},{v:'yShIs7EirZU',s:30}]},
+  {id:'d7', no:'폼롤러 C', name:'전신 스트레칭\n+ 팔뚝·라운드숄더', desc:'어깨·골반 전신요가 → 폼롤러 팔뚝 운동 → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#8a6bb0',
+   items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'LhDU4I3GY-Q_p1'},{timer:60,t:'라운드숄더 스트레칭 ① 1분 유지'},{v:'LhDU4I3GY-Q_p2'},{timer:60,t:'라운드숄더 스트레칭 ② 1분 유지'}]},
+  {id:'d8', no:'덤벨', name:'덤벨 가슴·삼두\n3세트', desc:'플라이 → 풀오버 → 체스트 프레스 → 클로즈 그립 프레스 · 종목당 3세트(12회 / 60초 · 휴식 30초)', color:'#3d5a80',
+   items:[{v:'dumbbellChest'}]},
 ];
 const len = it => it.timer ? it.timer : (it.e ?? V[it.v].d) - (it.s||0);
 const rLen = r => r.items.reduce((a,it)=>a+len(it),0);
