@@ -77,6 +77,7 @@
   @media (max-width:900px){.player{grid-template-columns:minmax(0,1fr)}}
   .vbox{background:#000;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9}
   .vbox{position:relative}
+  #ytbox iframe{width:100%;height:100%;display:block}
   .vbox video{width:100%;height:100%;display:block;background:#000}
   .timer{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:#1f1b18;color:#fff}
   .ring{--p:0;height:min(62%,230px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),#3a332e 0)}
@@ -165,6 +166,7 @@
     <div class="player">
       <div>
         <div class="vbox"><video id="video" controls playsinline preload="metadata"></video><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:none"></iframe>
+          <div id="ytbox" style="position:absolute;inset:0;display:none"><div id="ytp"></div></div>
           <div id="timerBox" class="timer"><div id="tRing" class="ring"><div><div id="tClock" class="clock">1:00</div><div id="tLabel" class="tlabel"></div></div></div><div class="tbtns"><button class="btn" id="tToggle">시작</button><button class="btn ghost" id="tReset" style="color:#fff;border-color:#555">처음부터</button></div></div></div>
         <div class="ptitle" id="pTitle"></div>
         <p class="psub" id="pSub"></p>
@@ -206,7 +208,7 @@ const V = {  // g = 구글 드라이브 파일 ID
   yShIs7EirZU:{g:'1hJjiMGJD9MfTMw3IuxOhXsdMGs3xnbez', t:'폼롤러 상체 스트레칭 마사지 10분', ch:'에이핏 afit', d:658},
   dumbbellChest:{g:'1KcxLglyn8LdDXMpSfLw84i9GQq-ES1mJ', t:'덤벨 플라이 · 풀오버 · 체스트 프레스 · 클로즈 그립 프레스 (3세트)', ch:'GymFit 시범 영상 합본', d:1185},
   qmawpTD1iSA:{g:'1-hGZGJp_fAbBjDmuGzXCZvisTrxgIWtk', t:'폼롤러 팔뚝 운동 · 상체순환 & 등살 정리', ch:'데일리 딥코어', d:1559},
-  roundShoulder:{g:'1Bk6jCYnFn7uaMZh0nZxALzTgH6fqFBZb', t:'라운드숄더 스트레칭 (동작 보기 + 1분 유지 ×2)', ch:'데이진서 쇼츠 합본', d:141},
+  roundShoulder:{y:'1JHhSI9Kupc', g:'1Bk6jCYnFn7uaMZh0nZxALzTgH6fqFBZb', t:'라운드숄더 스트레칭 (동작 보기 + 1분 유지 ×2)', ch:'데이진서 쇼츠 합본', d:141},
 };
 // VIDEO_PROXY가 있으면 사이트 자체 플레이어(자동 넘김·구간 건너뛰기), 없으면 드라이브 플레이어로 재생
 const VIDEO_PROXY = '';
@@ -404,18 +406,47 @@ function startTimer(){
 document.getElementById('tToggle').onclick=()=>{ tTick ? stopTimer() : startTimer(); drawTimer(); };
 document.getElementById('tReset').onclick=()=>{ stopTimer(); tLeft=R.items[idx].timer; drawTimer(); };
 
+// ---- 유튜브(내 채널 비공개 영상) 재생: 시작 시간·자동 다음 영상 지원 ----
+const ytbox = document.getElementById('ytbox');
+let yt=null, ytReady=null, ytPoll=null;
+function ytApi(){
+  if(ytReady) return ytReady;
+  ytReady = new Promise(res=>{
+    window.onYouTubeIframeAPIReady = ()=>{
+      yt = new YT.Player('ytp', {width:'100%', height:'100%', playerVars:{playsinline:1, rel:0, modestbranding:1},
+        events:{ onReady:()=>res(), onStateChange:e=>{
+          if(e.data===YT.PlayerState.ENDED){ if(idx < R.items.length-1) loadItem(idx+1, true); else finish(); }
+        }}});
+    };
+    const sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+  });
+  return ytReady;
+}
+async function ytLoad(id, start, autoplay){
+  await ytApi();
+  autoplay ? yt.loadVideoById({videoId:id, startSeconds:start}) : yt.cueVideoById({videoId:id, startSeconds:start});
+  clearInterval(ytPoll); ytPoll=setInterval(updateTotal, 1000);
+}
+function ytStop(){ clearInterval(ytPoll); if(yt && yt.stopVideo) yt.stopVideo(); }
+const curTime = it => V[it.v] && V[it.v].y ? (yt && yt.getCurrentTime ? yt.getCurrentTime() : 0) : (video.currentTime||0);
+
 function loadItem(i, autoplay){
   stopTimer();
   idx=i; const it=R.items[i];
   video.pause();
   if(it.timer){
-    video.style.display='none'; frame.style.display='none'; frame.removeAttribute('src'); tbox.style.display='flex';
+    video.style.display='none'; frame.style.display='none'; frame.removeAttribute('src'); ytStop(); ytbox.style.display='none'; tbox.style.display='flex';
     document.getElementById('tLabel').textContent = it.t;
     tLeft = it.timer; renderList(); drawTimer();
     if(autoplay) startTimer();
     return;
   }
   tbox.style.display='none';
+  if(V[it.v].y){
+    video.style.display='none'; frame.style.display='none'; frame.removeAttribute('src'); ytbox.style.display='block';
+    ytLoad(V[it.v].y, it.s||0, autoplay); renderList(); updateTotal(); return;
+  }
+  ytStop(); ytbox.style.display='none';
   if(!VIDEO_PROXY){
     video.style.display='none'; frame.style.display='block';
     frame.src = `https://drive.google.com/file/d/${V[it.v].g}/preview`;
@@ -438,14 +469,14 @@ const itSub = it => it.timer ? '타이머' : V[it.v].ch;
 function updateTotal(){
   if(!R) return;
   const total = rLen(R), it = R.items[idx];
-  const cur = it.timer ? it.timer - tLeft : Math.max(0,(video.currentTime||0) - (it.s||0));
+  const cur = it.timer ? it.timer - tLeft : Math.max(0, curTime(it) - (it.s||0));
   const done = R.items.slice(0,idx).reduce((a,x)=>a+len(x),0) + cur;
   document.getElementById('totalBar').style.width = Math.min(100,done/total*100)+'%';
   document.getElementById('tDone').textContent = `${mmss(done)} 진행`;
   document.getElementById('tLeft').textContent = `남은 시간 ${mmss(total-done)}`;
   document.getElementById('pTitle').textContent = itTitle(it);
-  document.getElementById('pSub').textContent = `${R.no} · ${itSub(it)} · ${idx+1}/${R.items.length}${it.s?(VIDEO_PROXY?` · 앞 ${mmss(it.s)} 건너뜀`:` · 앞 ${mmss(it.s)}은 넘겨주세요`):''}`;
-  document.querySelector('.total').style.display = document.querySelector('.tinfo').style.display = VIDEO_PROXY ? '' : 'none';
+  document.getElementById('pSub').textContent = `${R.no} · ${itSub(it)} · ${idx+1}/${R.items.length}${it.s?((VIDEO_PROXY||V[it.v].y)?` · 앞 ${mmss(it.s)} 건너뜀`:` · 앞 ${mmss(it.s)}은 넘겨주세요`):''}`;
+  document.querySelector('.total').style.display = document.querySelector('.tinfo').style.display = (VIDEO_PROXY || R.items.every(x=>x.timer || V[x.v].y)) ? '' : 'none';
 }
 function renderList(){
   document.getElementById('plist').innerHTML = R.items.map((it,i)=>`
@@ -459,7 +490,7 @@ function renderList(){
 document.getElementById('skipBtn').onclick=()=>{ if(idx<R.items.length-1) loadItem(idx+1,true); else finish(); };
 document.getElementById('finishBtn').onclick=()=>{ if(confirm('오늘 운동을 완료로 표시할까요?')) finish(); };
 function finish(){
-  video.pause(); stopTimer();
+  video.pause(); stopTimer(); if(yt && yt.pauseVideo) yt.pauseVideo();
   db.done[TODAY]=R.id; db.last=R.id; save();
   queue(TODAY, {done:R.id, doneName:R.no+' · '+R.name.replace('\n',' ')});
   document.getElementById('doneStamp').innerHTML = stampSVG('done');
@@ -477,7 +508,7 @@ function route(){
   document.getElementById('home').classList.toggle('hidden', !!r);
   document.getElementById('play').classList.toggle('hidden', !r);
   if(r){ R=r; loadItem(0,false); window.scrollTo(0,0); }
-  else { video.pause(); video.removeAttribute('src'); video.load(); frame.removeAttribute('src'); stopTimer(); tbox.style.display='none'; R=null; renderHome(); }
+  else { video.pause(); video.removeAttribute('src'); video.load(); frame.removeAttribute('src'); stopTimer(); tbox.style.display='none'; ytStop(); ytbox.style.display='none'; R=null; renderHome(); }
 }
 addEventListener('hashchange', route);
 route();
