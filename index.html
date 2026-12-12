@@ -63,6 +63,7 @@
   .hist li{display:flex;align-items:center;gap:10px;font-size:14px}
   .hist .dt{color:var(--sub);width:64px;flex:none}
   .hist .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .solo .rcard{min-height:150px}
   .rcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;min-height:220px;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
   .rcard:hover{transform:translateY(-4px);box-shadow:0 12px 30px -12px rgba(60,40,20,.25)}
   .rcard .no{font-size:13px;font-weight:700;color:var(--c)}
@@ -158,6 +159,8 @@
 
     <h3 class="section-title">루틴 선택</h3>
     <div class="routines" id="routines"></div>
+    <h3 class="section-title">개별 운동</h3>
+    <div class="routines solo" id="solos"></div>
   </main>
 
   <!-- PLAYER -->
@@ -230,6 +233,12 @@ const ROUTINES = [
    items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'roundShoulder'}]},
   {id:'d8', no:'덤벨', name:'전신 스트레칭\n+ 덤벨 가슴·삼두', desc:'어깨·골반 전신요가 → 덤벨 플라이 → 풀오버 → 체스트 프레스 → 클로즈 그립 프레스(종목당 3세트) → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#3d5a80',
    items:[{v:'NF4w66ofq-g'},{v:'dumbbellChest'},{v:'roundShoulder'}]},
+  {id:'s1', solo:1, no:'폼롤러', name:'폼롤러\n하체 마사지', desc:'하체 마사지 & 스트레칭 (앞 20초 건너뜀)', color:'#a0784a',
+   items:[{v:'kOYd2oFOojc',s:20}]},
+  {id:'s2', solo:1, no:'폼롤러', name:'폼롤러\n상체 마사지', desc:'상체 스트레칭 마사지 (앞 30초 건너뜀)', color:'#6b8a5a',
+   items:[{v:'yShIs7EirZU',s:30}]},
+  {id:'s3', solo:1, no:'스트레칭', name:'라운드숄더\n스트레칭', desc:'동작 보기 + 1분 유지 ×2 (약 2분 20초)', color:'#5b7fa6',
+   items:[{v:'roundShoulder'}]},
 ];
 const len = it => it.timer ? it.timer : (it.e ?? V[it.v].d) - (it.s||0);
 const rLen = r => r.items.reduce((a,it)=>a+len(it),0);
@@ -357,14 +366,16 @@ function renderHome(){
     ${historyHTML()}</div>
     <div><button class="btn" onclick="document.getElementById('routines').scrollIntoView({behavior:'smooth'})">운동 고르기 ↓</button></div>`;
   const rs = document.getElementById('routines');
-  rs.innerHTML = ROUTINES.map(r=>`
+  const card = r=>`
     <button class="rcard" style="--c:${r.color}" data-go="${r.id}">
       <div class="bar"></div>
       <div class="no">${r.no}</div>
       <div class="nm">${r.name.replace('\n','<br>')}</div>
       <div class="sm">${r.desc}</div>
-      <div class="meta"><span><b>${mins(rLen(r))}</b></span><span>영상 ${r.items.length}개</span></div>
-    </button>`).join('');
+      <div class="meta"><span><b>${mins(rLen(r))}</b></span><span>${r.solo?'단독 영상':`영상 ${r.items.length}개`}</span></div>
+    </button>`;
+  rs.innerHTML = ROUTINES.filter(r=>!r.solo).map(card).join('');
+  document.getElementById('solos').innerHTML = ROUTINES.filter(r=>r.solo).map(card).join('');
 }
 document.addEventListener('click', e=>{
   const g = e.target.closest('[data-go]'); if(g) location.hash = '#/play/'+g.dataset.go;
