@@ -212,6 +212,10 @@ const V = {  // g = 구글 드라이브 파일 ID
   dumbbellChest:{y:'cLHdPdUDpRU', g:'1KcxLglyn8LdDXMpSfLw84i9GQq-ES1mJ', t:'덤벨 플라이 · 풀오버 · 체스트 프레스 · 클로즈 그립 프레스 (3세트)', ch:'GymFit 시범 영상 합본', d:1185},
   qmawpTD1iSA:{y:'wxHn2zpUYmU', g:'1-hGZGJp_fAbBjDmuGzXCZvisTrxgIWtk', t:'폼롤러 팔뚝 운동 · 상체순환 & 등살 정리', ch:'데일리 딥코어', d:1559},
   roundShoulder:{y:'1JHhSI9Kupc', g:'1Bk6jCYnFn7uaMZh0nZxALzTgH6fqFBZb', t:'라운드숄더 스트레칭 (동작 보기 + 1분 유지 ×2)', ch:'데이진서 쇼츠 합본', d:141},
+  twistPlank:{y:'MZ7K_UKNJK8', t:'트위스트 플랭크 100개 (11자 복근)', ch:'클쌤홈트 CHLOE', d:286},
+  foamAbs1:{y:'I0GQVepLowY', t:'매일 15분 폼롤러 복근운동 + 스트레칭', ch:'소피요가 Sophie Yoga', d:900},
+  foamAbs2:{y:'Dgibz-4EYsw', t:'폼롤러 복근운동 · 코어 강화 · 옆구리', ch:'MONE Home Workout', d:274},
+  armBack:{y:'Nl1upqf15-I', t:'서서 하는 팔·등 운동 8분 (아령 준비)', ch:'Yuuka Sagawa', d:508},
 };
 // VIDEO_PROXY가 있으면 사이트 자체 플레이어(자동 넘김·구간 건너뛰기), 없으면 드라이브 플레이어로 재생
 const VIDEO_PROXY = '';
@@ -233,6 +237,10 @@ const ROUTINES = [
    items:[{v:'NF4w66ofq-g'},{v:'qmawpTD1iSA'},{v:'roundShoulder'}]},
   {id:'d8', no:'덤벨', name:'전신 스트레칭\n+ 덤벨 가슴·삼두', desc:'어깨·골반 전신요가 → 덤벨 플라이 → 풀오버 → 체스트 프레스 → 클로즈 그립 프레스(종목당 3세트) → 라운드숄더 스트레칭(1분 유지 ×2)', color:'#3d5a80',
    items:[{v:'NF4w66ofq-g'},{v:'dumbbellChest'},{v:'roundShoulder'}]},
+  {id:'d9', no:'복근', name:'트위스트 플랭크\n+ 폼롤러 복근', desc:'트위스트 플랭크 100개 → 폼롤러 복근 15분 → 폼롤러 복근 2', color:'#c0587e',
+   items:[{v:'twistPlank'},{v:'foamAbs1'},{v:'foamAbs2'}]},
+  {id:'d10', no:'팔·등', name:'전신 스트레칭\n+ 팔·등 운동', desc:'태양경배 → 어깨·골반 전신요가 → 서서 하는 팔·등 운동(아령 준비) → 폼롤러 상체', color:'#4f8a8b',
+   items:[{v:'XiD3B79gJZU'},{v:'NF4w66ofq-g'},{v:'armBack'},{v:'yShIs7EirZU',s:30}]},
   {id:'s1', solo:1, no:'폼롤러', name:'폼롤러\n하체 마사지', desc:'하체 마사지 & 스트레칭 (앞 20초 건너뜀)', color:'#a0784a',
    items:[{v:'kOYd2oFOojc',s:20}]},
   {id:'s2', solo:1, no:'폼롤러', name:'폼롤러\n상체 마사지', desc:'상체 스트레칭 마사지 (앞 30초 건너뜀)', color:'#6b8a5a',
